@@ -8,4 +8,10 @@ dependencies = [
     "openhands-sdk>=1.73.1",
     "openhands-tools>=1.73.1",
     "pydantic>=2.14.4",
+    "rich>=15.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
 ]

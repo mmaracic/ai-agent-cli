@@ -19,8 +19,26 @@ To build and run the project, follow these steps:
 uv sync
 ```
 
-2. Run the AI agent:
+2. Copy the example configuration and provide a model and API key:
+
+```bash
+cp config.json.example config.json
+```
+
+3. Run the AI agent from the directory it should work in:
 
 ```bash
 uv run -m main
+```
+
+The CLI starts an interactive, multi-turn conversation using the first model in
+`config.json` and the current directory as its workspace. Use `/help` to see
+commands, `/new` to start fresh, and `/exit` to quit.
+
+## Tests
+
+To run the tests, use the following command:
+
+```bash
+uv run -m pytest
 ```
