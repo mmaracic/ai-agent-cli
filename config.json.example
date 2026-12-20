@@ -1,0 +1,9 @@
+{
+  "models": [
+    {
+      "llm_model": "your_model_name",
+      "llm_api_key": "your_api_key",
+      "llm_base_url": "your_base_url"
+    }
+  ]
+}
