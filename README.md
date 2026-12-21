@@ -44,3 +44,20 @@ To run the tests, use the following command:
 ```bash
 uv run -m pytest
 ```
+
+## LLM models
+
+The project uses the LLM model specified in `config.json`. The example configuration for openrouter:
+
+```json
+{
+  "models": [
+    {
+      "llm_model": "openrouter/nvidia/nemotron-3.5-super-vl:free",
+      "llm_api_key": "<your-api-key>",
+      "llm_base_url": "https://openrouter.ai/api/v1/chat/completions"
+    }
+  ]
+}```
+
+OpenRouter as provider has to be named at the start of the model string, before the actual model provider and model name.
