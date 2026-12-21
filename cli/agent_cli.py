@@ -15,16 +15,22 @@ class Command(Enum):
     EXIT = "exit"
     HELP = "help"
     NEW = "new"
+    WORKSPACE = "workspace"
 
 
 def parse_command(message: str) -> Command | None:
-    command = message.strip().lower()
-    if command in {"/exit", "/quit", "/q"}:
+    stripped = message.strip().lower()
+    if stripped in {"/exit", "/quit", "/q"}:
         return Command.EXIT
-    if command in {"/help", "/?"}:
+    if stripped in {"/help", "/?"}:
         return Command.HELP
-    if command in {"/clear", "/new"}:
+    if stripped in {"/clear", "/new"}:
         return Command.NEW
+
+    command_parts = stripped.split(maxsplit=1)
+    command = command_parts[0] if command_parts else ""
+    if command in {"/workspace", "/cd"}:
+        return Command.WORKSPACE
     return None
 
 
@@ -68,6 +74,38 @@ class ConversationCli:
                     self._show_welcome()
                     conversation = self._new_conversation()
                     continue
+                if command is Command.WORKSPACE:
+                    path = message.strip().split(maxsplit=1)
+                    if len(path) < 2 or not path[1].strip():
+                        self.console.print(
+                            "[yellow]Usage:[/] /workspace <existing-folder>"
+                        )
+                        continue
+
+                    value = path[1].strip()
+                    if (
+                        len(value) >= 2
+                        and value[0] == value[-1]
+                        and value[0] in {"'", '"'}
+                    ):
+                        value = value[1:-1]
+                    if not value:
+                        self.console.print(
+                            "[yellow]Usage:[/] /workspace <existing-folder>"
+                        )
+                        continue
+
+                    workspace = self._resolve_workspace(value)
+                    if workspace is None:
+                        continue
+
+                    next_conversation = self.agent.build_conversation(workspace)
+                    conversation.close()
+                    self.workspace = workspace
+                    conversation = next_conversation
+                    self.console.clear()
+                    self._show_welcome()
+                    continue
                 if message.startswith("/"):
                     self.console.print(
                         f"[yellow]Unknown command:[/] {message.split()[0]}. "
@@ -96,6 +134,27 @@ class ConversationCli:
     def _new_conversation(self) -> BaseConversation:
         return self.agent.build_conversation(self.workspace)
 
+    def _resolve_workspace(self, value: str) -> Path | None:
+        workspace = Path(value).expanduser()
+        if not workspace.is_absolute():
+            workspace = self.workspace / workspace
+
+        try:
+            workspace = workspace.resolve(strict=True)
+        except (OSError, RuntimeError):
+            self.console.print(
+                f"[bold red]Invalid workspace:[/] {value} does not exist."
+            )
+            return None
+
+        if not workspace.is_dir():
+            self.console.print(
+                f"[bold red]Invalid workspace:[/] {workspace} is not a directory."
+            )
+            return None
+
+        return workspace
+
     def _read_input(self) -> str:
         return self.console.input("[bold cyan]>[/bold cyan] ", markup=True)
 
@@ -115,5 +174,9 @@ class ConversationCli:
         table.add_column()
         table.add_row("/help, /?", "Show available commands")
         table.add_row("/new, /clear", "Start a fresh conversation")
+        table.add_row(
+            "/workspace, /cd <folder>",
+            "Change workspace to an existing folder",
+        )
         table.add_row("/exit, /quit, /q", "Exit the agent")
         self.console.print(table)

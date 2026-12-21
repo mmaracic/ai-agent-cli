@@ -33,7 +33,9 @@ uv run -m main
 
 The CLI starts an interactive, multi-turn conversation using the first model in
 `config.json` and the current directory as its workspace. Use `/help` to see
-commands, `/new` to start fresh, and `/exit` to quit.
+commands, `/new` to start fresh, `/workspace <folder>` (or `/cd <folder>`) to
+switch to an existing directory, and `/exit` to quit. Relative workspace paths
+are resolved from the current workspace.
 
 ## Tests
 
