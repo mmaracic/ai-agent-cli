@@ -1,5 +1,9 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "ai-agent-openhands"
+name = "ai-agent-cli"
 version = "0.1.0"
 description = "AI agent based on OpenHands Agent SDK"
 readme = "README.md"
@@ -11,7 +15,16 @@ dependencies = [
     "rich>=15.0.0",
 ]
 
+[project.scripts]
+ai-agent-cli = "main:main"
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
 ]
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+include = ["agent*", "cli*", "config*"]

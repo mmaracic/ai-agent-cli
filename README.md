@@ -11,31 +11,100 @@ This project is an AI agent based on the OpenHands Agent SDK.
 
 ## Build and Run
 
-To build and run the project, follow these steps:
+This project uses the standard Python packaging configuration in
+`pyproject.toml`. The `[build-system]` section selects the `setuptools` build
+backend, and `[project.scripts]` turns the `main:main` function into the
+`ai-agent-cli` command when the package is installed.
 
-1. Install the required dependencies:
+### Development build strategy
+
+To work directly from the repository, install the development dependencies and
+run the module:
 
 ```bash
 uv sync
-```
-
-2. Copy the example configuration and provide a model and API key:
-
-```bash
-cp config.json.example config.json
-```
-
-3. Run the AI agent from the directory it should work in:
-
-```bash
 uv run -m main
 ```
 
-The CLI starts an interactive, multi-turn conversation using the first model in
-`config.json` and the current directory as its workspace. Use `/help` to see
-commands, `/new` to start fresh, `/workspace <folder>` (or `/cd <folder>`) to
-switch to an existing directory, and `/exit` to quit. Relative workspace paths
-are resolved from the current workspace.
+For active development, an editable tool installation makes source changes
+immediately available through the `ai-agent-cli` command without reinstalling:
+
+```bash
+uv tool install --editable .
+```
+
+The development command does not use the repository's `config.json` or
+`config.json.example`. On first launch, it creates the shared user configuration
+at `~/.config/ai-agent-cli/config.json` with dummy model and API-key
+values. Open that file and replace the dummy values before using the agent. You
+can also create the directory and file manually before launching if preferred.
+Both development commands use the launch directory as the workspace.
+
+### Production build strategy
+
+From this repository, install the application as an isolated `uv` tool:
+
+```bash
+uv tool install .
+```
+
+`uv` builds the package and installs the `ai-agent-cli` command in its user-level
+executable directory, normally `~/.local/bin`. Ensure that directory is in your
+`PATH` if the command is not found:
+
+```bash
+uv tool dir --bin
+```
+
+After installation, move to any project and launch the agent there:
+
+```bash
+cd /path/to/project
+ai-agent-cli
+```
+
+The application's own code can live anywhere after installation. `ai-agent-cli`
+uses the directory from which you launched it as the agent workspace. For
+example, launching from `/path/to/project` allows the agent to operate on that
+project. Use `/help` to see commands, `/new` to start fresh, `/workspace
+<folder>` (or `/cd <folder>`) to switch to an existing directory, and `/exit`
+to quit. Relative workspace paths are resolved from the current workspace.
+
+On the first launch, the application creates:
+
+```text
+~/.config/ai-agent-cli/config.json
+```
+
+The file contains dummy model and API-key values. Replace them with your model
+provider details before using the agent. This configuration is shared by all
+workspaces rather than being read from the project in which `ai-agent-cli` runs.
+
+After changing this repository, reinstall the tool to update the command:
+
+```bash
+uv tool install --reinstall .
+```
+
+To remove the installed command and its isolated environment:
+
+```bash
+uv tool uninstall ai-agent-cli
+```
+
+#### Build distributable package files
+
+Building separately is optional for local installation because `uv tool
+install .` builds the package automatically. To create distributable package
+files for sharing or publishing, run:
+
+```bash
+uv build
+```
+
+The command creates a wheel and a source archive under `dist/`. The wheel is the
+installable Python package used by tools such as `pip` and `uv`; the source
+archive contains the source needed to build the package.
 
 ## Tests
 
@@ -47,7 +116,8 @@ uv run -m pytest
 
 ## LLM models
 
-The project uses the LLM model specified in `config.json`. The example configuration for openrouter:
+The project uses the first LLM model specified in
+`~/.config/ai-agent-cli/config.json`. Example configuration for OpenRouter:
 
 ```json
 {
@@ -58,6 +128,7 @@ The project uses the LLM model specified in `config.json`. The example configura
       "llm_base_url": "https://openrouter.ai/api/v1/chat/completions"
     }
   ]
-}```
+}
+```
 
 OpenRouter as provider has to be named at the start of the model string, before the actual model provider and model name.
