@@ -16,6 +16,29 @@ This project uses the standard Python packaging configuration in
 backend, and `[project.scripts]` turns the `main:main` function into the
 `ai-agent-cli` command when the package is installed.
 
+### `tmux` requirement under Orca
+
+The OpenHands terminal tool spawns a shell to run commands and waits for a
+shell prompt to confirm the session is ready. When `ai-agent-cli` is launched
+from an IDE integrated terminal or a regular terminal emulator, the process
+inherits a real controlling TTY/PTY from that terminal, so the subprocess
+shell readiness check succeeds immediately.
+
+Orca ADE launches the agent as a managed subprocess without allocating a
+controlling TTY for it. Without a real PTY, OpenHands falls back to a
+subprocess-based terminal implementation that cannot reliably detect shell
+readiness in that environment, and initialization times out with
+`RuntimeError: Timed out waiting for subprocess shell readiness`.
+
+Installing `tmux` avoids this problem because OpenHands uses it to create its
+own pseudo-terminal session independent of how the parent process's stdio was
+set up, so shell readiness can be detected correctly regardless of whether a
+controlling TTY is available. Install it before running the agent under Orca:
+
+```bash
+sudo apt-get install tmux
+```
+
 ### Development build strategy
 
 To work directly from the repository, install the development dependencies and
